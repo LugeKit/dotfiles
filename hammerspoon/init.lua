@@ -2,9 +2,13 @@ package.path = package.path .. ";" .. os.getenv("HOME") .. "/dotfiles/hammerspoo
 
 -- enable intellicence for hammerspoon
 hs.loadSpoon('EmmyLua')
+require("hs.ipc")
 
 -- window management
 require("window_resume")
 
--- ime management
+-- hotkey management
 require("hotkey")
+
+-- ime management
+require("ime")

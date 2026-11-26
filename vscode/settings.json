@@ -51,6 +51,10 @@
     "vim.foldfix": true,
     "vim.smartRelativeLine": true,
     "vim.useSystemClipboard": true,
+    "vim.autoSwitchInputMethod.enable": true,
+    "vim.autoSwitchInputMethod.defaultIM": "com.apple.keylayout.ABC",
+    "vim.autoSwitchInputMethod.obtainIMCmd": "/opt/homebrew/bin/macism",
+    "vim.autoSwitchInputMethod.switchIMCmd": "/opt/homebrew/bin/macism {im}",
     "vim.insertModeKeyBindingsNonRecursive": [
         {
             "before": ["<C-j>"],
