@@ -30,10 +30,11 @@ local EDITOR_CLASSES = {
 }
 
 local DEBOUNCE_SEC = 0.015
+local OBSERVER_RETRY_DELAYS = { 0.5, 1.5, 3.0, 5.0 }
 local DEBUG = false
 
 M.observers = {}
-M.vimStatusCache = {}
+M.retryTimers = {}
 M.lastContextKey = nil
 M.evalTimer = nil
 
@@ -83,70 +84,6 @@ local function matchesClassInAncestry(el, classSet, maxDepth)
     return false
 end
 
-local function findElementByDomId(root, targetId, maxDepth, maxVisits)
-    local visited = 0
-    local found = nil
-
-    local function walk(el, depth)
-        if found or depth > maxDepth or visited >= maxVisits then
-            return
-        end
-        visited = visited + 1
-        if el:attributeValue("AXDOMIdentifier") == targetId then
-            found = el
-            return
-        end
-        local children = el:attributeValue("AXChildren")
-        if children then
-            for i = #children, 1, -1 do
-                walk(children[i], depth + 1)
-                if found then
-                    return
-                end
-            end
-        end
-    end
-
-    walk(root, 0)
-    return found
-end
-
-local function getVimStatusText(app, axApp)
-    local pid = app:pid()
-    local cached = M.vimStatusCache[pid]
-    if cached and cached:isValid() then
-        local desc = cached:attributeValue("AXDescription")
-        if type(desc) == "string" and desc ~= "" then
-            return desc
-        end
-    end
-
-    local win = axApp:attributeValue("AXFocusedWindow")
-    if not win then
-        local windows = axApp:attributeValue("AXWindows")
-        win = windows and windows[1]
-    end
-    if not win then
-        return nil
-    end
-
-    local statusEl = findElementByDomId(win, "vscodevim.vim.primary", 20, 250)
-    if not statusEl then
-        return nil
-    end
-
-    M.vimStatusCache[pid] = statusEl
-    return statusEl:attributeValue("AXDescription")
-end
-
-local function isVimNormalLike(statusText)
-    if type(statusText) ~= "string" then
-        return false
-    end
-    return statusText:find("NORMAL", 1, true) ~= nil
-        or statusText:find("VISUAL", 1, true) ~= nil
-end
-
 local function isRaycastFocused()
     local sysWide = hs.axuielement.systemWideElement()
     local focusedApp = sysWide and sysWide:attributeValue("AXFocusedApplication")
@@ -183,16 +120,12 @@ local function resolveIDEContext(app, bundleID)
         return bundleID .. ":none", nil
     end
 
-    if bundleID == BUNDLE_CURSOR and matchesClassInAncestry(focused, CHAT_INPUT_CLASSES, 6) then
+    if bundleID == BUNDLE_CURSOR and matchesClassInAncestry(focused, CHAT_INPUT_CLASSES, 8) then
         return bundleID .. ":chat", IM_ZH
     end
 
     if matchesClassInAncestry(focused, EDITOR_CLASSES, 4) then
-        local status = getVimStatusText(app, axApp)
-        if isVimNormalLike(status) then
-            return bundleID .. ":editor:normal", IM_EN
-        end
-        return bundleID .. ":editor:insert", nil
+        return bundleID .. ":editor", IM_EN
     end
 
     return bundleID .. ":other", nil
@@ -229,12 +162,13 @@ local function evaluateCurrentContext()
     local contextKey, targetIM = resolveCurrentContext()
     log("eval context:", contextKey, "last:", tostring(M.lastContextKey), "target:", tostring(targetIM))
     if contextKey == M.lastContextKey then
-        return
+        return contextKey
     end
     M.lastContextKey = contextKey
     if targetIM then
         switchIM(targetIM)
     end
+    return contextKey
 end
 
 local function scheduleEvaluate(delay)
@@ -244,7 +178,16 @@ local function scheduleEvaluate(delay)
     M.evalTimer = hs.timer.doAfter(delay or DEBOUNCE_SEC, evaluateCurrentContext)
 end
 
+local function stopRetryTimer(pid)
+    local timer = M.retryTimers[pid]
+    if timer then
+        timer:stop()
+        M.retryTimers[pid] = nil
+    end
+end
+
 local function detachObserver(pid)
+    stopRetryTimer(pid)
     local entry = M.observers[pid]
     if entry then
         pcall(function()
@@ -252,7 +195,6 @@ local function detachObserver(pid)
         end)
         M.observers[pid] = nil
     end
-    M.vimStatusCache[pid] = nil
 end
 
 local function watchRaycastWindow(entry, win)
@@ -263,67 +205,17 @@ local function watchRaycastWindow(entry, win)
     if entry.watchedWindows[winKey] then
         return
     end
-    entry.watchedWindows[winKey] = true
-    pcall(function()
+    local ok = pcall(function()
         entry.observer:addWatcher(win, "AXUIElementDestroyed")
     end)
+    if ok then
+        entry.watchedWindows[winKey] = true
+    end
 end
 
-local function ensureObserver(app)
-    if not app then
-        return
-    end
-    local bundleID = app:bundleID()
-    if not bundleID then
-        return
-    end
-    if not IDE_BUNDLES[bundleID] and bundleID ~= BUNDLE_RAYCAST then
-        return
-    end
-
-    local pid = app:pid()
-    if not pid or M.observers[pid] then
-        return
-    end
-
-    local axApp = hs.axuielement.applicationElement(app)
-    if not axApp then
-        return
-    end
-
-    if IDE_BUNDLES[bundleID] then
-        axApp:setAttributeValue("AXManualAccessibility", true)
-    end
-
-    local observer = hs.axuielement.observer.new(pid)
-    if not observer then
-        return
-    end
-
-    local entry = {
-        observer = observer,
-        bundleID = bundleID,
-        watchedWindows = {},
-    }
-
-    observer:callback(function(_, element, notification)
-        log("ax event:", bundleID, notification)
-        if bundleID == BUNDLE_RAYCAST then
-            if notification == "AXWindowCreated" or notification == "AXFocusedWindowChanged" then
-                local win = notification == "AXWindowCreated" and element or axApp:attributeValue("AXFocusedWindow")
-                watchRaycastWindow(entry, win)
-            elseif notification == "AXUIElementDestroyed" then
-                entry.watchedWindows[tostring(element)] = nil
-            end
-        elseif notification == "AXFocusedWindowChanged" then
-            M.vimStatusCache[pid] = nil
-        end
-        scheduleEvaluate()
-    end)
-
-    local notifications
+local function getTargetNotifications(bundleID)
     if bundleID == BUNDLE_RAYCAST then
-        notifications = {
+        return {
             "AXWindowCreated",
             "AXMainWindowChanged",
             "AXFocusedWindowChanged",
@@ -331,22 +223,171 @@ local function ensureObserver(app)
             "AXApplicationActivated",
             "AXApplicationDeactivated",
         }
-    else
-        notifications = {
-            "AXFocusedUIElementChanged",
-            "AXFocusedWindowChanged",
-        }
     end
 
+    return {
+        "AXFocusedUIElementChanged",
+        "AXFocusedWindowChanged",
+    }
+end
+
+local function getWatchedAppNotifications(observer)
+    local watchedSet = {}
+    local ok, watching = pcall(function()
+        return observer:watching()
+    end)
+    if not ok or type(watching) ~= "table" then
+        return watchedSet
+    end
+
+    for el, notifs in pairs(watching) do
+        local isApp = el and el:isValid() and el:attributeValue("AXRole") == "AXApplication"
+        if isApp and type(notifs) == "table" then
+            for _, notif in ipairs(notifs) do
+                watchedSet[notif] = true
+            end
+        end
+    end
+
+    return watchedSet
+end
+
+local function attachNotifications(observer, axApp, notifications)
+    local watchedSet = getWatchedAppNotifications(observer)
     for _, notif in ipairs(notifications) do
-        pcall(function()
-            observer:addWatcher(axApp, notif)
-        end)
+        if not watchedSet[notif] then
+            pcall(function()
+                observer:addWatcher(axApp, notif)
+            end)
+        end
     end
 
-    observer:start()
-    M.observers[pid] = entry
-    log("attached observer:", bundleID, pid)
+    local updatedSet = getWatchedAppNotifications(observer)
+    for _, notif in ipairs(notifications) do
+        if not updatedSet[notif] then
+            return false
+        end
+    end
+
+    return true
+end
+
+local ensureObserver
+
+local function scheduleObserverRetry(pid, attempt)
+    stopRetryTimer(pid)
+    local delay = OBSERVER_RETRY_DELAYS[attempt]
+    if not delay then
+        log("observer retry exhausted:", pid)
+        return
+    end
+
+    M.retryTimers[pid] = hs.timer.doAfter(delay, function()
+        M.retryTimers[pid] = nil
+        local app = hs.application.applicationForPID(pid)
+        if not app then
+            detachObserver(pid)
+            return
+        end
+        if ensureObserver(app, false) then
+            scheduleEvaluate()
+        else
+            scheduleObserverRetry(pid, attempt + 1)
+        end
+    end)
+end
+
+ensureObserver = function(app, allowRetry)
+    if not app then
+        return false
+    end
+    local bundleID = app:bundleID()
+    if not bundleID then
+        return false
+    end
+    if not IDE_BUNDLES[bundleID] and bundleID ~= BUNDLE_RAYCAST then
+        return false
+    end
+
+    local pid = app:pid()
+    if not pid then
+        return false
+    end
+
+    local entry = M.observers[pid]
+    if entry and entry.ready and entry.observer:isRunning() then
+        return true
+    end
+
+    local axApp = hs.axuielement.applicationElement(app)
+    if not axApp then
+        if allowRetry then
+            scheduleObserverRetry(pid, 1)
+        end
+        return false
+    end
+
+    if IDE_BUNDLES[bundleID] then
+        axApp:setAttributeValue("AXManualAccessibility", true)
+    end
+
+    if not entry then
+        local observer = hs.axuielement.observer.new(pid)
+        if not observer then
+            if allowRetry then
+                scheduleObserverRetry(pid, 1)
+            end
+            return false
+        end
+
+        entry = {
+            observer = observer,
+            bundleID = bundleID,
+            axApp = axApp,
+            watchedWindows = {},
+            ready = false,
+        }
+
+        observer:callback(function(_, element, notification)
+            log("ax event:", bundleID, notification)
+            if bundleID == BUNDLE_RAYCAST then
+                if notification == "AXWindowCreated" or notification == "AXFocusedWindowChanged" then
+                    local win = notification == "AXWindowCreated" and element
+                        or entry.axApp:attributeValue("AXFocusedWindow")
+                    watchRaycastWindow(entry, win)
+                elseif notification == "AXUIElementDestroyed" then
+                    entry.watchedWindows[tostring(element)] = nil
+                    pcall(function()
+                        entry.observer:removeWatcher(element, "AXUIElementDestroyed")
+                    end)
+                end
+            end
+            scheduleEvaluate()
+        end)
+
+        M.observers[pid] = entry
+    else
+        entry.axApp = axApp
+    end
+
+    local notifications = getTargetNotifications(bundleID)
+    local allAttached = attachNotifications(entry.observer, axApp, notifications)
+    if not entry.observer:isRunning() then
+        entry.observer:start()
+    end
+
+    entry.ready = allAttached
+    if allAttached then
+        stopRetryTimer(pid)
+        log("attached observer:", bundleID, pid)
+        return true
+    end
+
+    log("observer incomplete, will retry:", bundleID, pid)
+    if allowRetry then
+        scheduleObserverRetry(pid, 1)
+    end
+    return false
 end
 
 M.appWatcher = hs.application.watcher.new(function(_, eventType, app)
@@ -354,22 +395,26 @@ M.appWatcher = hs.application.watcher.new(function(_, eventType, app)
         return
     end
     if eventType == hs.application.watcher.launched then
-        ensureObserver(app)
+        ensureObserver(app, true)
     elseif eventType == hs.application.watcher.terminated then
         detachObserver(app:pid())
     elseif eventType == hs.application.watcher.activated then
-        ensureObserver(app)
+        ensureObserver(app, true)
         if M.evalTimer then
             M.evalTimer:stop()
         end
-        evaluateCurrentContext()
+        local contextKey = evaluateCurrentContext()
+        local bundleID = app:bundleID()
+        if bundleID and IDE_BUNDLES[bundleID] and contextKey == bundleID .. ":none" then
+            scheduleEvaluate(0.05)
+        end
     end
 end):start()
 
 for _, bundleID in ipairs({ BUNDLE_CURSOR, BUNDLE_VSCODE, BUNDLE_RAYCAST }) do
     local app = hs.application.get(bundleID)
     if app then
-        ensureObserver(app)
+        ensureObserver(app, true)
     end
 end
 
