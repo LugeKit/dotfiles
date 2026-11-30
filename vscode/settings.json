@@ -1,16 +1,17 @@
 {
     "go.alternateTools": {
-        "go.lintOnSave": "off"
+        "go.lintOnSave": "off",
+        "gopls": "trae-gopls",
     },
     "go.toolsEnvVars": {
-        "GOMENLIMIT": "20GiB"
+        "GOMENLIMIT": "20GiB",
     },
     "editor.fontFamily": "JetBrains Mono",
     "editor.fontSize": 14,
     "editor.fontLigatures": false,
     "explorer.confirmDelete": false,
     "workbench.editorAssociations": {
-        "*.ipynb": "jupyter-notebook"
+        "*.ipynb": "jupyter-notebook",
     },
     "workbench.tree.indent": 20,
     "terminal.integrated.fontFamily": "JetBrains Mono",
@@ -25,23 +26,23 @@
     "terminal.integrated.profiles.windows": {
         "PowerShell": {
             "source": "PowerShell",
-            "icon": "terminal-powershell"
+            "icon": "terminal-powershell",
         },
         "Command Prompt": {
             "path": ["${env:windir}\\Sysnative\\cmd.exe", "${env:windir}\\System32\\cmd.exe"],
             "args": [],
-            "icon": "terminal-cmd"
+            "icon": "terminal-cmd",
         },
         "Git Bash": {
-            "source": "Git Bash"
+            "source": "Git Bash",
         },
         "Windows PowerShell": {
-            "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
-        }
+            "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        },
     },
     "security.workspace.trust.untrustedFiles": "open",
     "remote.SSH.remotePlatform": {
-        "192.168.43.129": "linux"
+        "192.168.43.129": "linux",
     },
     "editor.stickyScroll.enabled": false,
     "vim.incsearch": true,
@@ -58,186 +59,191 @@
     "vim.insertModeKeyBindingsNonRecursive": [
         {
             "before": ["<C-j>"],
-            "commands": ["selectNextSuggestion"]
+            "commands": ["selectNextSuggestion"],
         },
         {
             "before": ["<C-k>"],
-            "commands": ["selectPrevSuggestion"]
+            "commands": ["selectPrevSuggestion"],
         },
         {
             "before": ["<C-i>"],
-            "commands": ["editor.action.triggerParameterHints"]
+            "commands": ["editor.action.triggerParameterHints"],
         },
         {
             "before": ["<C-p>"],
-            "commands": ["closeParameterHints"]
-        }
+            "commands": ["closeParameterHints"],
+        },
     ],
     "vim.visualModeKeyBindingsNonRecursive": [
         {
             "before": ["y"],
-            "after": ["y", "`", ">"]
+            "after": ["y", "`", ">"],
         },
         {
             "before": ["<C-h>"],
-            "after": ["^"]
+            "after": ["^"],
         },
         {
             "before": ["<C-l>"],
-            "after": ["$"]
+            "after": ["$"],
         },
         {
             "before": ["<C-j>"],
-            "after": ["1", "0", "j"]
+            "after": ["1", "0", "j"],
         },
         {
             "before": ["<C-k>"],
-            "after": ["1", "0", "k"]
+            "after": ["1", "0", "k"],
         },
         {
             "before": [":"],
-            "after": [";"]
+            "after": [";"],
         },
         {
             "before": [";"],
-            "after": [":"]
-        }
+            "after": [":"],
+        },
     ],
     "vim.normalModeKeyBindingsNonRecursive": [
         {
             "before": ["<C-o>"],
-            "commands": ["workbench.action.navigateBack"]
+            "commands": ["workbench.action.navigateBack"],
         },
         {
             "before": ["<C-i>"],
-            "commands": ["workbench.action.navigateForward"]
+            "commands": ["workbench.action.navigateForward"],
         },
         {
             "before": ["leader", "f", "D"],
-            "commands": ["editor.action.goToTypeDefinition"]
+            "commands": ["editor.action.goToTypeDefinition"],
         },
         {
             "before": ["leader", "p", "'"],
-            "after": ["v", "i", "'", "p"]
+            "after": ["v", "i", "'", "p"],
         },
         {
             "before": ["leader", "p", "\""],
-            "after": ["v", "i", "\"", "p"]
+            "after": ["v", "i", "\"", "p"],
         },
         {
             "before": ["leader", "f", "d"],
-            "after": ["<C-]>"]
+            "after": ["<C-]>"],
         },
         {
             "before": ["leader", "f", "r"],
-            "commands": ["editor.action.goToReferences"]
+            "commands": ["editor.action.goToReferences"],
         },
         {
             "before": ["leader", "f", "i"],
-            "commands": ["editor.action.goToImplementation"]
+            "commands": ["editor.action.goToImplementation"],
         },
         {
             "before": ["leader", "n"],
-            "commands": ["workbench.action.toggleSidebarVisibility"]
+            "commands": ["workbench.action.toggleSidebarVisibility"],
         },
         {
             "before": ["leader", "g", "n"],
-            "commands": ["workbench.action.editor.nextChange"]
+            "commands": ["workbench.action.editor.nextChange"],
         },
         {
             "before": ["leader", "g", "N"],
-            "commands": ["workbench.action.editor.previousChange"]
+            "commands": ["workbench.action.editor.previousChange"],
         },
         {
             "before": ["leader", "g", "p"],
-            "commands": ["editor.action.dirtydiff.next"]
+            "commands": ["editor.action.dirtydiff.next"],
         },
         {
             "before": ["K"],
-            "commands": ["editor.action.showHover"]
+            "commands": ["editor.action.showHover"],
         },
         {
             "before": ["<Esc>"],
-            "commands": [":nohl"]
+            "commands": [":nohl"],
         },
         {
             "before": [";"],
-            "after": [":"]
+            "after": [":"],
         },
         {
             "before": [":"],
-            "after": [";"]
+            "after": [";"],
         },
         {
             "before": ["<Tab>"],
-            "after": ["/"]
+            "after": ["/"],
         },
         {
             "before": ["<S-Tab>"],
-            "after": ["?"]
+            "after": ["?"],
         },
         {
             "before": ["<C-L>"],
-            "after": ["$"]
+            "after": ["$"],
         },
         {
             "before": ["<C-h>"],
-            "after": ["^"]
+            "after": ["^"],
         },
         {
             "before": ["<C-k>"],
-            "after": ["1", "0", "k"]
+            "after": ["1", "0", "k"],
         },
         {
             "before": ["<C-j>"],
-            "after": ["1", "0", "j"]
+            "after": ["1", "0", "j"],
         },
         {
             "before": ["leader", "t", "a"],
-            "commands": ["workbench.action.closeOtherEditors"]
+            "commands": ["workbench.action.closeOtherEditors"],
         },
         {
             "before": ["leader", "l"],
-            "commands": ["workbench.files.action.showActiveFileInExplorer"]
+            "commands": ["workbench.files.action.showActiveFileInExplorer"],
         },
         {
             "before": ["leader", "f", "s"],
-            "commands": ["workbench.action.quickTextSearch"]
+            "commands": ["workbench.action.quickTextSearch"],
         },
         {
             "before": ["leader", "g", "n"],
-            "commands": ["editor.action.dirtydiff.next"]
+            "commands": ["editor.action.dirtydiff.next"],
         },
         {
             "before": ["leader", "g", "N"],
-            "commands": ["editor.action.dirtydiff.previous"]
+            "commands": ["editor.action.dirtydiff.previous"],
         },
         {
             "before": ["leader", "g", "u"],
-            "commands": ["git.revertSelectedRanges"]
+            "commands": ["git.revertSelectedRanges"],
         },
         {
             "before": ["leader", "f", "f"],
-            "commands": ["workbench.action.quickOpen"]
+            "commands": ["workbench.action.quickOpen"],
         },
         {
             "before": ["leader", "r", "n"],
-            "commands": ["editor.action.rename"]
+            "commands": ["editor.action.rename"],
         },
         {
             "before": ["leader", "c", "a"],
-            "commands": ["editor.action.quickFix"]
+            "commands": ["editor.action.quickFix"],
         },
         {
             "before": ["leader", "F"],
-            "commands": ["editor.action.formatDocument", "editor.action.organizeImports"]
-        }
+            "commands": ["editor.action.formatDocument", "editor.action.organizeImports"],
+        },
     ],
     "editor.formatOnSave": true,
     "editor.suggestSelection": "recentlyUsed",
     "editor.suggest.shareSuggestSelections": true,
     "gopls": {
-        "ui.semanticTokens": true
+        "ui.semanticTokens": true,
+        "formatting.local": "code.byted.org/aweme/series_api",
+        "ui.codelenses": {
+            "implementation": true,
+        },
+        "ui.navigation.importShortcut": "Definition",
     },
     "go.disableConcurrentTests": true,
     "go.testFlags": ["-gcflags=all=-l"],
@@ -247,7 +253,7 @@
     "editor.inlayHints.enabled": "off",
     "[go]": {
         "editor.insertSpaces": false,
-        "editor.formatOnSave": true
+        "editor.formatOnSave": true,
     },
     "editor.acceptSuggestionOnCommitCharacter": false,
     "editor.acceptSuggestionOnEnter": "off",
@@ -258,7 +264,7 @@
     "editor.tabCompletion": "on",
     "workbench.colorTheme": "Default Light Modern",
     "extensions.experimental.affinity": {
-        "vscodevim.vim": 1
+        "vscodevim.vim": 1,
     },
     "editor.tokenColorCustomizations": {
         "[Default Light Modern]": {
@@ -271,32 +277,31 @@
                 {
                     "scope": "support.type.property-name.json",
                     "settings": {
-                        "foreground": "#0366D6"
-                    }
-                }
-            ]
-        }
+                        "foreground": "#0366D6",
+                    },
+                },
+            ],
+        },
     },
     "editor.semanticTokenColorCustomizations": {
         "[Default Light Modern]": {
             "rules": {
                 "namespace": "#B34700",
-                "operator": "#0000FF"
-            }
-        }
+                "operator": "#0000FF",
+            },
+        },
     },
     "explorer.autoReveal": false,
     "terminal.integrated.shellIntegration.decorationsEnabled": "never",
     "Lua.workspace.library": ["/Users/bytedance/.hammerspoon/Spoons/EmmyLua.spoon/annotations"],
     "codeReview.autoJumpToNextChange": true,
-    "AI.toolcall.v2.command.allowList": "[\"git status\",\"cd\",\"ls\",\"grep\",\"git add\",\"git log\",\"cat\",\"head\",\"tail\",\"git diff\",\"cargo\"]",
+    "AI.toolcall.v2.command.allowList": "[\"git status\",\"cd\",\"ls\",\"grep\",\"git add\",\"git log\",\"cat\",\"head\",\"tail\",\"git diff\",\"cargo\",\"python3\"]",
     "python.analysis.typeCheckingMode": "standard",
-    "git.blame.editorDecoration.enabled": true,
     "basedpyright.analysis.diagnosticSeverityOverrides": {
         "reportUnusedImport": "none",
         "reportUnusedVariable": "none",
         "reportUnusedExpression": "none",
-        "reportUndefinedVariable": "none"
+        "reportUndefinedVariable": "none",
     },
     "basedpyright.analysis.typeCheckingMode": "standard",
     "files.autoSave": "onFocusChange",
@@ -307,41 +312,56 @@
     "explorer.confirmDragAndDrop": false,
     "terminal.integrated.gpuAcceleration": "on",
     "[javascript]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[javascriptreact]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[typescript]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[typescriptreact]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[vue]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[html]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[css]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[scss]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[less]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[json]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[jsonc]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[markdown]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "prettier.printWidth": 120,
-    "prettier.tabWidth": 4
+    "prettier.tabWidth": 4,
+    "trae.searchEverywhere.enabled": true,
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/bower_components": true,
+        "**/*.code-search": true,
+        "**/.eden-mono": true
+    },
+    "go.languageServerFlags": [],
+	"trae.network.proxy.effectiveMode": "system",
+	"trae.floatingChat.buttonIcon": "ball",
+    "trae.floatingChat.enabled": false,
+    "trae.linkOpen.localUrlTarget": "integrated",
+    "trae.linkOpen.feishuDocTarget": "integrated",
+    "AI.agent.v2.browserAutomationMode": "default",
+    "AI.ide.computerUse.everInstalled": true,
 }

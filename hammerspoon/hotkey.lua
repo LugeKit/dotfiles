@@ -11,6 +11,32 @@ hs.hotkey.bind({ "option" }, "z", function()
     hs.application.launchOrFocus("Ghostty")
 end)
 
+-- application shortcuts
+local function toggleApplication(bundleID)
+    local app = hs.application.get(bundleID)
+    if app and app:isFrontmost() then
+        app:hide()
+        return
+    end
+    hs.application.launchOrFocusByBundleID(bundleID)
+end
+
+hs.hotkey.bind({ "option" }, "c", function()
+    toggleApplication("com.openai.codex")
+end)
+
+hs.hotkey.bind({ "option" }, "a", function()
+    toggleApplication("com.google.Chrome")
+end)
+
+hs.hotkey.bind({ "option" }, "s", function()
+    toggleApplication("com.electron.lark")
+end)
+
+hs.hotkey.bind({ "option" }, "x", function()
+    toggleApplication("com.todesktop.230313mzl4w4u92")
+end)
+
 -- dismiss lark when cmd+w
 M.cmdWWatcher = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
     local keyCode = event:getKeyCode()

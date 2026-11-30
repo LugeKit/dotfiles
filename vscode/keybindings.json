@@ -564,5 +564,35 @@
         "key": "ctrl+oem_period",
         "command": "-editor.action.quickFix",
         "when": "editorHasCodeActionsProvider && textInputFocus && !editorReadonly"
+    },
+    {
+        "key": "ctrl+.",
+        "command": "editor.action.inlineSuggest.commit",
+        "when": "cueSuggestFirst && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus || cueSuggestFirst && inlineSuggestionVisible && trae.hasInlineSuggestShouldAcceptDirect && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus || inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible || inlineSuggestionVisible && trae.hasInlineSuggestShouldAcceptDirect && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible"
+    },
+    {
+        "key": "tab",
+        "command": "-editor.action.inlineSuggest.commit",
+        "when": "cueSuggestFirst && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus || cueSuggestFirst && inlineSuggestionVisible && trae.hasInlineSuggestShouldAcceptDirect && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus || inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible || inlineSuggestionVisible && trae.hasInlineSuggestShouldAcceptDirect && !cueInlineSuggestionVisible && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible"
+    },
+    {
+        "key": "ctrl+.",
+        "command": "trae.acceptAllEdits",
+        "when": "cueInlineSuggestionVisible && cueSuggestFirst && editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly || cueInlineSuggestionVisible && editorTextFocus && trae.hasEditOfCurrentEditor && trae.hasJumpOfCurrentEditor && !editorReadonly || cueInlineSuggestionVisible && editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly && !suggestWidgetVisible || cueSuggestFirst && editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly && !inlineSuggestionVisible || editorTextFocus && trae.hasEditOfCurrentEditor && trae.hasJumpOfCurrentEditor && !editorReadonly && !inlineSuggestionVisible || editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly && !inlineSuggestionVisible && !suggestWidgetVisible"
+    },
+    {
+        "key": "tab",
+        "command": "-trae.acceptAllEdits",
+        "when": "cueInlineSuggestionVisible && cueSuggestFirst && editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly || cueInlineSuggestionVisible && editorTextFocus && trae.hasEditOfCurrentEditor && trae.hasJumpOfCurrentEditor && !editorReadonly || cueInlineSuggestionVisible && editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly && !suggestWidgetVisible || cueSuggestFirst && editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly && !inlineSuggestionVisible || editorTextFocus && trae.hasEditOfCurrentEditor && trae.hasJumpOfCurrentEditor && !editorReadonly && !inlineSuggestionVisible || editorTextFocus && trae.hasEditOfCurrentEditor && !editorReadonly && !inlineSuggestionVisible && !suggestWidgetVisible"
+    },
+    {
+        "key": "ctrl+.",
+        "command": "editor.action.inlineSuggest.commit",
+        "when": "inlineEditIsVisible && tabShouldAcceptInlineEdit && !editorHoverFocused && !editorTabMovesFocus || inlineEditIsVisible && inlineSuggestionVisible && tabShouldAcceptInlineEdit && !editorHoverFocused && !editorTabMovesFocus || cueSuggestFirst && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus || inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible || cueSuggestFirst && inlineEditIsVisible && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus || inlineEditIsVisible && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible"
+    },
+    {
+        "key": "tab",
+        "command": "-editor.action.inlineSuggest.commit",
+        "when": "inlineEditIsVisible && tabShouldAcceptInlineEdit && !editorHoverFocused && !editorTabMovesFocus || inlineEditIsVisible && inlineSuggestionVisible && tabShouldAcceptInlineEdit && !editorHoverFocused && !editorTabMovesFocus || cueSuggestFirst && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus || inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible || cueSuggestFirst && inlineEditIsVisible && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus || inlineEditIsVisible && inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && !cueInlineSuggestionVisible && !editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible"
     }
 ]
