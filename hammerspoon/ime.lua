@@ -22,6 +22,8 @@ local IDE_BUNDLES = {
 local CHAT_INPUT_CLASSES = {
     ["aislash-editor-input"] = true,
     ["aislash-editor-grid"] = true,
+    ["ui-prompt-input-editor__input"] = true,
+    ["ui-prompt-input-editor"] = true,
 }
 
 local EDITOR_CLASSES = {
