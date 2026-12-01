@@ -33,6 +33,10 @@ hs.hotkey.bind({ "option" }, "s", function()
     toggleApplication("com.electron.lark")
 end)
 
+hs.hotkey.bind({ "option" }, "w", function()
+    toggleApplication("com.tencent.xinWeChat")
+end)
+
 hs.hotkey.bind({ "option" }, "x", function()
     toggleApplication("com.todesktop.230313mzl4w4u92")
 end)

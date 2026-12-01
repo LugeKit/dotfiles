@@ -9,6 +9,3 @@ require("window_resume")
 
 -- hotkey management
 require("hotkey")
-
--- ime management
-require("ime")
