@@ -1,0 +1,14 @@
+[alias]
+	co = checkout
+	br = branch
+	aa = add --all
+	cm = commit -m
+	ca = commit --amend
+	can = commit --amend --no-edit
+	st = status
+	r = rebase
+	rc = rebase --continue
+	ra = rebase --abort
+
+[push]
+	autoSetupRemote = true

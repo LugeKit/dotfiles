@@ -1,14 +1,61 @@
 #!/bin/bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+AUTO_YES=false
+ONLY_ZSH=false
+
+usage() {
+    cat <<EOF
+Usage: $(basename "$0") [OPTIONS]
+
+Options:
+  -y, --yes     Non-interactive mode (accept all default paths and confirmations)
+      --zsh     Only set up Zsh (submodules, .zshrc, and shared git aliases)
+  -h, --help    Show this help message
+
+Examples:
+  ./start.sh              # Interactive setup
+  ./start.sh -y           # One-click full setup with defaults
+  ./start.sh --zsh -y     # One-click Zsh + Git setup only (great for Linux/devbox)
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -y|--yes)
+            AUTO_YES=true
+            shift
+            ;;
+        --zsh)
+            ONLY_ZSH=true
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+done
 
 # Helper function to get path input
 get_path() {
     local desc=$1
     local default=$2
-    local path
+    local path=""
 
-    read -p "Enter $desc [$default]: " path
+    if [[ "$AUTO_YES" == true ]]; then
+        echo "${default/#\~/$HOME}"
+        return 0
+    fi
+
+    read -r -p "Enter $desc [$default]: " path
     path=${path:-$default}
-    # Expand tilde if present
     echo "${path/#\~/$HOME}"
 }
 
@@ -16,9 +63,13 @@ get_path() {
 # Returns 0 (true) if user confirms, 1 (false) otherwise
 confirm() {
     local prompt=$1
-    local response
-    read -p "$prompt [Y/n/space to skip]: " response
-    # Default to Yes if empty, accept Y/y. Reject others (n, space, etc.)
+    local response=""
+
+    if [[ "$AUTO_YES" == true ]]; then
+        return 0
+    fi
+
+    read -r -p "$prompt [Y/n/space to skip]: " response
     if [[ -z "$response" || "$response" =~ ^[Yy]$ ]]; then
         return 0
     else
@@ -26,22 +77,22 @@ confirm() {
     fi
 }
 
-# Helper function to append configuration to a file
+# Helper function to append configuration idempotently
 append_config() {
     local file_path=$1
     local source_line=$2
-    
-    if [ -f "$file_path" ]; then
-        if grep -qF "$source_line" "$file_path"; then
+    local match_pattern=${3:-$source_line}
+
+    if [[ -f "$file_path" ]]; then
+        if grep -qF "$match_pattern" "$file_path"; then
             echo "Configuration already present in $file_path"
         else
-            echo "$source_line" >> "$file_path"
+            printf '\n%s\n' "$source_line" >> "$file_path"
             echo "Configuration added to $file_path"
         fi
     else
-        # Create directory path if it doesn't exist (e.g. for .config/file)
         mkdir -p "$(dirname "$file_path")"
-        echo "$source_line" >> "$file_path"
+        printf '%s\n' "$source_line" > "$file_path"
         echo "Created $file_path and added configuration."
     fi
 }
@@ -54,10 +105,10 @@ link_config() {
 
     mkdir -p "$target_dir"
     local target_path="$target_dir/$link_name"
-    
-    if [ -L "$target_path" ]; then
+
+    if [[ -L "$target_path" ]]; then
         echo "Symlink $target_path already exists."
-    elif [ -e "$target_path" ]; then
+    elif [[ -e "$target_path" ]]; then
         echo "Warning: $target_path exists and is not a symlink. Skipping."
     else
         ln -s "$source_path" "$target_path"
@@ -67,21 +118,25 @@ link_config() {
 
 # --- Configuration Setup ---
 
-echo "Configuration Setup..."
-DOTFILES_DIR=$(get_path "dotfiles path" "$(pwd)")
-VIMRC_PATH=$(get_path ".vimrc path" "$HOME/.vimrc")
+DOTFILES_DIR=$(get_path "dotfiles path" "$SCRIPT_DIR")
 ZSHRC_PATH=$(get_path ".zshrc path" "$HOME/.zshrc")
-GHOSTTY_DIR=$(get_path "Ghostty config dir" "$HOME/.config/ghostty")
-HAMMERSPOON_DIR=$(get_path "Hammerspoon dir" "$HOME/.hammerspoon")
+
+if [[ "$ONLY_ZSH" == false ]]; then
+    VIMRC_PATH=$(get_path ".vimrc path" "$HOME/.vimrc")
+    GHOSTTY_DIR=$(get_path "Ghostty config dir" "$HOME/.config/ghostty")
+    HAMMERSPOON_DIR=$(get_path "Hammerspoon dir" "$HOME/.hammerspoon")
+fi
 
 echo ""
 echo "----------------------------------------------------------------"
 echo "Configuration Summary:"
 echo "Dotfiles Dir:    $DOTFILES_DIR"
-echo "Vimrc Path:      $VIMRC_PATH"
 echo "Zshrc Path:      $ZSHRC_PATH"
-echo "Ghostty Dir:     $GHOSTTY_DIR"
-echo "Hammerspoon Dir: $HAMMERSPOON_DIR"
+if [[ "$ONLY_ZSH" == false ]]; then
+    echo "Vimrc Path:      $VIMRC_PATH"
+    echo "Ghostty Dir:     $GHOSTTY_DIR"
+    echo "Hammerspoon Dir: $HAMMERSPOON_DIR"
+fi
 echo "----------------------------------------------------------------"
 echo ""
 
@@ -94,37 +149,52 @@ fi
 
 # 1. Git Submodules
 if confirm "Initialize git submodules?"; then
-    cd "$DOTFILES_DIR" && git submodule init && git submodule update
-    if [ $? -ne 0 ]; then
-        echo "Error: failed to init git submodule, please check your network or dotfiles path"
+    echo "Updating git submodules..."
+    if ! (git -C "$DOTFILES_DIR" submodule update --init --recursive --depth 1 \
+        || git -C "$DOTFILES_DIR" submodule update --init --recursive); then
+        echo "Error: failed to init git submodules. Check your network or dotfiles path." >&2
+        exit 1
     fi
 fi
 
-# 2. Vim Configuration
-if confirm "Configure Vim?"; then
-    append_config "$VIMRC_PATH" "source $DOTFILES_DIR/vim/init.vimrc"
+# 2. Shared Git Configuration (via include.path so local ~/.gitconfig stays intact)
+if command -v git >/dev/null 2>&1 && [[ -f "$DOTFILES_DIR/git/config" ]]; then
+    if confirm "Include shared Git aliases in global ~/.gitconfig?"; then
+        if git config --global --get-all include.path 2>/dev/null | grep -qxF "$DOTFILES_DIR/git/config"; then
+            echo "Git include.path already configured."
+        else
+            git config --global --add include.path "$DOTFILES_DIR/git/config"
+            echo "Added $DOTFILES_DIR/git/config to git global include.path"
+        fi
+    fi
 fi
 
 # 3. Zsh Configuration
 if confirm "Configure Zsh?"; then
-    append_config "$ZSHRC_PATH" "source $DOTFILES_DIR/zsh/init.zsh"
+    append_config "$ZSHRC_PATH" "source \"$DOTFILES_DIR/zsh/init.zsh\"" "zsh/init.zsh"
 fi
 
-# 4. Ghostty Configuration
-if confirm "Configure Ghostty?"; then
-    link_config "$GHOSTTY_DIR" "config" "$DOTFILES_DIR/ghostty/config"
-fi
+if [[ "$ONLY_ZSH" == false ]]; then
+    # 4. Vim Configuration
+    if confirm "Configure Vim?"; then
+        append_config "$VIMRC_PATH" "source $DOTFILES_DIR/vim/init.vimrc" "vim/init.vimrc"
+    fi
 
-# 5. Hammerspoon Configuration
-OS="$(uname -s)"
-# Check for Windows environments (MINGW, CYGWIN, MSYS)
-if [[ "$OS" == *"MINGW"* || "$OS" == *"CYGWIN"* || "$OS" == *"MSYS"* ]]; then
-    echo "Windows detected. Skipping Hammerspoon configuration."
-else
-    if confirm "Configure Hammerspoon?"; then
-        link_config "$HAMMERSPOON_DIR" "init.lua" "$DOTFILES_DIR/hammerspoon/init.lua"
+    # 5. Ghostty Configuration
+    if confirm "Configure Ghostty?"; then
+        link_config "$GHOSTTY_DIR" "config" "$DOTFILES_DIR/ghostty/config"
+    fi
+
+    # 6. Hammerspoon Configuration (macOS only)
+    OS="$(uname -s)"
+    if [[ "$OS" == "Darwin" ]]; then
+        if confirm "Configure Hammerspoon?"; then
+            link_config "$HAMMERSPOON_DIR" "init.lua" "$DOTFILES_DIR/hammerspoon/init.lua"
+        fi
+    else
+        echo "Non-macOS ($OS) detected. Skipping Hammerspoon configuration."
     fi
 fi
 
 echo ""
-echo "Setup process completed. Please reopen your terminal."
+echo "Setup completed. Please reopen your terminal or run: exec zsh"

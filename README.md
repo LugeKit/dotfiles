@@ -1,21 +1,34 @@
-put folder `dotfiles` under `$HOME`
+# dotfiles
 
-# input method
+Personal cross-machine dotfiles (Zsh, Git aliases, Vim, Ghostty, Hammerspoon, VS Code).
+
+## One-Click Install
+
+### Full setup (macOS / Linux)
+```bash
+git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/LugeKit/dotfiles.git ~/dotfiles \
+  && ~/dotfiles/start.sh -y
+```
+
+### Zsh + Git only (e.g. Linux server / Devbox)
+```bash
+git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/LugeKit/dotfiles.git ~/dotfiles \
+  && ~/dotfiles/start.sh --zsh -y
+```
+
+> Run `./start.sh` without `-y` for interactive mode, or `./start.sh --help` for all options.
+> If SSH keys are already set up, you can replace the HTTPS URL with `git@github.com:LugeKit/dotfiles.git`.
+
+## What Zsh setup includes
+
+Zero external dependencies (only `git` and `zsh`):
+- Async git prompt (`git-prompt.zsh`) with exit-status indicator
+- History deduplication, `HIST_IGNORE_SPACE`, Up/Down prefix history search
+- Daily-cached `compinit` + case-insensitive & partial-word completion menu
+- `zsh-autosuggestions` and `zsh-syntax-highlighting` (sourced in optimal order)
+- Shared Git aliases in `git/config` loaded via `git config --global include.path`
+- Auto-integration for `fzf` / `zoxide` when installed (silent fallback otherwise)
+
+## Input Method (macOS)
 1. Download Sogou
-2. Go to system settings - shortcuts - modifier: Capslock -> Earth-key
-
-# hammerspoon
-```bash
-rm ~/.hammerspoon/init.lua
-ln -s ~/dotfiles/hammerspoon/init.lua ~/.hammerspoon/init.lua
-```
-
-# zsh
-```bash
-echo 'source ~/dotfiles/zsh/.zshrc` >> ~/.zshrc
-```
-
-# vim
-```bash
-echo 'source ~/dotfiles/vim/init.vimrc' >> ~/.vimrc
-```
+2. System Settings -> Keyboard -> Keyboard Shortcuts -> Modifier Keys: Caps Lock -> Globe/Earth key
