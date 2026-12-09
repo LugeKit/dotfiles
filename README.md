@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal cross-machine dotfiles (Zsh, Git aliases, Vim, Ghostty, Hammerspoon, macOS Cursor).
+Personal cross-machine dotfiles (Zsh, Git aliases, Vim, Ghostty, Hammerspoon, macOS Cursor, Windows VS Code).
 
 ## One-Click Install
 
@@ -14,6 +14,13 @@ git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com
 ```bash
 git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/LugeKit/dotfiles.git ~/dotfiles \
   && ~/dotfiles/start.sh --zsh -y
+```
+
+### Windows VS Code
+```powershell
+# Symlink (requires Administrator or Windows Developer Mode)
+New-Item -ItemType SymbolicLink -Path "$env:APPDATA\Code\User\settings.json" -Target "$HOME\dotfiles\win-vscode\settings.json" -Force
+New-Item -ItemType SymbolicLink -Path "$env:APPDATA\Code\User\keybindings.json" -Target "$HOME\dotfiles\win-vscode\keybindings.json" -Force
 ```
 
 > Run `./start.sh` without `-y` for interactive mode, or `./start.sh --help` for all options.
