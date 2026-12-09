@@ -13,38 +13,31 @@ if (Test-Path($ChocolateyProfile)) {
 Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
 Set-Alias -Name kg -Value kgrep
 
+Import-Module posh-git -ErrorAction SilentlyContinue
+
+. (Join-Path $PSScriptRoot 'git-prompt.ps1')
+
 function Prompt {
-  $pattern = [regex]::Escape($env:userprofile)
-  $prompt_string = "$(Get-Location)" -replace $pattern, "~"
+  $lastSuccess = $?
+  $previousExitCode = $global:LASTEXITCODE
 
-  $git_info = ""
-  # 检查是否在 git 仓库
-  git rev-parse --is-inside-work-tree *>$null
-  if ($?) {
-    # 1. 分支名
-    $branch = git branch --show-current --no-color
+  $location = Get-Location
+  $homePattern = "^$([regex]::Escape($env:USERPROFILE))"
+  $pathDisplay = "$location" -replace $homePattern, '~'
+  $gitSegment = Get-GitPromptSegment -Location $location
 
-    # 2. 统计待提交的文件数 (Modified/Untracked/Deleted)
-    $modifications = (git status --porcelain 2>$null | Measure-Object).Count
-    $mod_str = if ($modifications -gt 0) { " [+$modifications]" } else { "" }
-
-    # 3. 统计待推送 (Ahead) 和 待拉取 (Behind)
-    # @{u} 代表当前分支追踪的远程分支
-    $ahead_behind = git rev-list --left-right --count "HEAD...@{u}" 2>$null
-    if ($?) {
-      $push_pull_str = ""
-      if ($ahead_behind -match "(\d+)\s+(\d+)") {
-        $ahead = $Matches[1]
-        $behind = $Matches[2]
-        if ($ahead -gt 0) { $push_pull_str += " ↑$ahead" }  # 待推送
-        if ($behind -gt 0) { $push_pull_str += " ↓$behind" } # 待拉取
-      }
-    }
-    # 颜色配置: 分支(青色), 待提交(黄色), 待推送(紫色)
-    $git_info = " (`e[36m$branch`e[0m`e[33m$mod_str`e[0m`e[35m$push_pull_str`e[0m)"
+  if ($Host.UI.SupportsVirtualTerminal) {
+    $esc = [char]27
+    $pathColor = "$esc[34m"
+    $indicatorColor = if ($lastSuccess) { "$esc[32m" } else { "$esc[31m" }
+    $reset = "$esc[0m"
+    $result = "$pathColor$pathDisplay$reset$gitSegment $indicatorColor>$reset "
+  } else {
+    $result = "$pathDisplay$gitSegment > "
   }
 
-  "`e[1m$prompt_string`e[0m$git_info "
+  $global:LASTEXITCODE = $previousExitCode
+  $result
 }
 
 function proxy_on {
