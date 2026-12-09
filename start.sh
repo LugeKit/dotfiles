@@ -125,6 +125,7 @@ if [[ "$ONLY_ZSH" == false ]]; then
     VIMRC_PATH=$(get_path ".vimrc path" "$HOME/.vimrc")
     GHOSTTY_DIR=$(get_path "Ghostty config dir" "$HOME/.config/ghostty")
     HAMMERSPOON_DIR=$(get_path "Hammerspoon dir" "$HOME/.hammerspoon")
+    CURSOR_DIR=$(get_path "Cursor config dir" "$HOME/Library/Application Support/Cursor/User")
 fi
 
 echo ""
@@ -136,6 +137,7 @@ if [[ "$ONLY_ZSH" == false ]]; then
     echo "Vimrc Path:      $VIMRC_PATH"
     echo "Ghostty Dir:     $GHOSTTY_DIR"
     echo "Hammerspoon Dir: $HAMMERSPOON_DIR"
+    echo "Cursor Dir:      $CURSOR_DIR"
 fi
 echo "----------------------------------------------------------------"
 echo ""
@@ -185,14 +187,19 @@ if [[ "$ONLY_ZSH" == false ]]; then
         link_config "$GHOSTTY_DIR" "config" "$DOTFILES_DIR/ghostty/config"
     fi
 
-    # 6. Hammerspoon Configuration (macOS only)
+    # 6. macOS-only Configurations (Hammerspoon & Cursor)
     OS="$(uname -s)"
     if [[ "$OS" == "Darwin" ]]; then
         if confirm "Configure Hammerspoon?"; then
             link_config "$HAMMERSPOON_DIR" "init.lua" "$DOTFILES_DIR/hammerspoon/init.lua"
         fi
+
+        if confirm "Configure Cursor?"; then
+            link_config "$CURSOR_DIR" "settings.json" "$DOTFILES_DIR/mac-cursor/settings.json"
+            link_config "$CURSOR_DIR" "keybindings.json" "$DOTFILES_DIR/mac-cursor/keybindings.json"
+        fi
     else
-        echo "Non-macOS ($OS) detected. Skipping Hammerspoon configuration."
+        echo "Non-macOS ($OS) detected. Skipping Hammerspoon and Cursor configuration."
     fi
 fi
 
