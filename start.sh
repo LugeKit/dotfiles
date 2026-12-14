@@ -126,6 +126,7 @@ if [[ "$ONLY_ZSH" == false ]]; then
     GHOSTTY_DIR=$(get_path "Ghostty config dir" "$HOME/.config/ghostty")
     HAMMERSPOON_DIR=$(get_path "Hammerspoon dir" "$HOME/.hammerspoon")
     CURSOR_DIR=$(get_path "Cursor config dir" "$HOME/Library/Application Support/Cursor/User")
+    VSCODE_DIR=$(get_path "VS Code config dir" "$HOME/Library/Application Support/Code/User")
 fi
 
 echo ""
@@ -138,6 +139,7 @@ if [[ "$ONLY_ZSH" == false ]]; then
     echo "Ghostty Dir:     $GHOSTTY_DIR"
     echo "Hammerspoon Dir: $HAMMERSPOON_DIR"
     echo "Cursor Dir:      $CURSOR_DIR"
+    echo "VS Code Dir:     $VSCODE_DIR"
 fi
 echo "----------------------------------------------------------------"
 echo ""
@@ -187,7 +189,7 @@ if [[ "$ONLY_ZSH" == false ]]; then
         link_config "$GHOSTTY_DIR" "config" "$DOTFILES_DIR/ghostty/config"
     fi
 
-    # 6. macOS-only Configurations (Hammerspoon & Cursor)
+    # 6. macOS-only Configurations (Hammerspoon, Cursor & VS Code)
     OS="$(uname -s)"
     if [[ "$OS" == "Darwin" ]]; then
         if confirm "Configure Hammerspoon?"; then
@@ -198,8 +200,13 @@ if [[ "$ONLY_ZSH" == false ]]; then
             link_config "$CURSOR_DIR" "settings.json" "$DOTFILES_DIR/mac-cursor/settings.json"
             link_config "$CURSOR_DIR" "keybindings.json" "$DOTFILES_DIR/mac-cursor/keybindings.json"
         fi
+
+        if confirm "Configure VS Code?"; then
+            link_config "$VSCODE_DIR" "settings.json" "$DOTFILES_DIR/mac-vscode/settings.json"
+            link_config "$VSCODE_DIR" "keybindings.json" "$DOTFILES_DIR/mac-vscode/keybindings.json"
+        fi
     else
-        echo "Non-macOS ($OS) detected. Skipping Hammerspoon and Cursor configuration."
+        echo "Non-macOS ($OS) detected. Skipping Hammerspoon, Cursor, and VS Code configuration."
     fi
 fi
 

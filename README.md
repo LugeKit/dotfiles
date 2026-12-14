@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal cross-machine dotfiles (Zsh, Git aliases, Vim, Ghostty, Hammerspoon, macOS Cursor, Windows VS Code).
+Personal cross-machine dotfiles (Zsh, Git aliases, Vim, Ghostty, Hammerspoon, macOS Cursor, macOS / Windows VS Code).
 
 ## One-Click Install
 
