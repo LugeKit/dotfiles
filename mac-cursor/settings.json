@@ -601,5 +601,6 @@
         "devbox": "linux"
     },
     "intellij.go.region": "apac",
-    "intellij.go.dataSharing": "anonymous"
+    "intellij.go.dataSharing": "anonymous",
+    "color-highlight.markerType": "dot-after"
 }
