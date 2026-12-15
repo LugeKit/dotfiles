@@ -38,7 +38,7 @@ hs.hotkey.bind({ "option" }, "w", function()
 end)
 
 hs.hotkey.bind({ "option" }, "x", function()
-    toggleApplication("com.todesktop.230313mzl4w4u92")
+    toggleApplication("com.microsoft.VSCode")
 end)
 
 -- dismiss lark when cmd+w
