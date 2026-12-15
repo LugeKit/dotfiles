@@ -27,7 +27,7 @@
         "workbench.action.terminal.kill"
     ],
     "editor.tokenColorCustomizations": {
-        "[Default Light Modern]": {
+        "[Light Modern]": {
             "comments": "#6E7681",
             "strings": "#22863A",
             "numbers": "#0000FF",
@@ -44,7 +44,7 @@
         }
     },
     "editor.semanticTokenColorCustomizations": {
-        "[Default Light Modern]": {
+        "[Light Modern]": {
             "rules": {
                 "namespace": "#B34700",
                 "operator": "#0000FF"
@@ -52,7 +52,7 @@
         }
     },
     "workbench.colorCustomizations": {
-        "[Default Light Modern]": {
+        "[Light Modern]": {
             "peekView.border": "#57534E",
             "peekViewTitle.background": "#D6D3CD",
             "peekViewTitleLabel.foreground": "#18181B",
