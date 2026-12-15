@@ -1,7 +1,7 @@
 {
     "window.autoDetectColorScheme": true,
     "window.openFoldersInNewWindow": "on",
-    "workbench.preferredLightColorTheme": "Default Light Modern",
+    "workbench.preferredLightColorTheme": "Light Modern",
     "workbench.iconTheme": "material-icon-theme",
     "workbench.tree.indent": 20,
     "workbench.editorAssociations": {
@@ -632,5 +632,10 @@
         "sound": "off",
         "announcement": "auto"
     },
-    "chatgpt.followUpQueueMode": "steer"
+    "chatgpt.followUpQueueMode": "steer",
+    "chat.editor.preferCopilotHarness": false,
+    "chat.defaultToCopilotHarness": false,
+    "chat.agentHost.copilot.shellAuthentication.enabled": false,
+    "extensions.ignoreRecommendations": true,
+    "chat.disableAIFeatures": true
 }
