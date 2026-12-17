@@ -6,6 +6,7 @@
     "workbench.editorAssociations": {
         "*.ipynb": "jupyter-notebook"
     },
+    "explorer.autoReveal": false,
     "explorer.confirmDelete": false,
     "editor.fontFamily": "JetBrains Mono",
     "editor.fontSize": 14,
