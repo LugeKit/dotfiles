@@ -38,7 +38,7 @@ hs.hotkey.bind({ "option" }, "w", function()
 end)
 
 hs.hotkey.bind({ "option" }, "x", function()
-    toggleApplication("com.microsoft.VSCode")
+    toggleApplication("dev.snowingfox.cursor-re")
 end)
 
 -- dismiss lark when cmd+w
