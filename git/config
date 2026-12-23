@@ -12,3 +12,6 @@
 
 [push]
 	autoSetupRemote = true
+
+[core]
+	excludesFile = ~/dotfiles/git/ignore
